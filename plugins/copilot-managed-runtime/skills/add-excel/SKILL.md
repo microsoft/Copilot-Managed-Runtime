@@ -19,3 +19,9 @@ Invoke `/add-data-source` with:
 - required args: `dataset`, `table`
 
 Collect missing `dataset`/`table` values first, then delegate.
+
+## Reading tables at runtime
+
+For [`GetTables`](https://learn.microsoft.com/en-us/connectors/excelonlinebusiness/#get-tables), read each table's lowercase `name` from the response `value` array. Do not assume `Name` or `DisplayName`, even if the generated TypeScript model uses those fields. If the model differs, validate the response fields before use.
+
+Display the returned name in the table picker. Pass the selected table's nonempty identifier to `GetItems`. If the connector returns entries without usable identifiers, show a response error instead of an empty workbook or a row request with a blank table.
