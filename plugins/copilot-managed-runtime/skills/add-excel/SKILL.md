@@ -19,3 +19,7 @@ Invoke `/add-data-source` with:
 - required args: `dataset`, `table`
 
 Collect missing `dataset`/`table` values first, then delegate.
+
+## Reading Excel tables at runtime
+
+Read the lowercase `name` field from each entry in the [`GetTables`](https://learn.microsoft.com/en-us/connectors/excelonlinebusiness/#get-tables) response's `value` array. To read rows, pass a nonempty identifier for the selected table to `GetItems`.
