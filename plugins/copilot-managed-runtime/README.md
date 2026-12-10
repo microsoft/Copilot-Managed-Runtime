@@ -11,8 +11,26 @@ Apps on Copilot Managed Runtime run locally against the App Player with hot relo
 | Scaffold         | `/create-app` |
 | Existing app onboarding | `/init-app` |
 | Lifecycle        | `/dev`, `/deploy`, `/play`, `/share`, `/share-link`, `/delete-app`, `/list-apps` |
+| Administration   | `/bypass-consent` |
 | App backend database | `/add-backend` |
 | Data sources     | `/add-data-source`, `/add-dataverse`, `/add-sharepoint`, `/add-excel`, `/add-office365`, `/add-office365-users`, `/add-teams`, `/add-onedrive`, `/add-azuredevops`, `/add-mcscopilot`, `/add-workiq`, `/list-connectors` |
+
+### App consent administration
+
+Use [/bypass-consent](skills/bypass-consent/SKILL.md) for explicit requests to
+enable or disable eligible app-level consent with `ms admin add bypass-consent`
+and `ms admin remove bypass-consent`. It requires delegated Global Administrator,
+Power Platform Administrator or AI Administrator authorization, a confirmed app
+and tenant/cloud, and explicit approval before enabling. Another owner's unshared
+app must keep its explicit app GUID in every call; admin authority is not Play
+access. It does not bypass sign-in, Conditional Access or connector authentication,
+and disabling preserves connections and existing per-app consent/usage.
+
+The minimum verified CLI is **1.1.2-dev.20261208.15**; 1.1.1 predates the feature
+and no stable minimum has been verified. The skill checks installed command
+support rather than assuming `@latest` includes it. See its
+[safe validation procedure](skills/bypass-consent/references/validation.md)
+for disposable-app checks and mocked agent evaluation cases.
 
 ### Diagnose before reporting
 
@@ -153,7 +171,7 @@ The original compatibility work recorded this exception to
 The removed `user-invocable: true` field matches Claude's default, so skills remain user-invocable.
 The workflow instructions and tool permissions remain, with portable resource links.
 
-The current package includes 23 skills, including `/add-backend` and `/init-app`.
+The current package includes 26 skills, including `/bypass-consent`.
 The recorded 2.1.4-to-2.1.5 results below cover the earlier 21-skill package.
 
 ### Package maintenance and validation
@@ -239,20 +257,32 @@ copilot plugin update copilot-managed-runtime@Copilot-Managed-Runtime
 
 Do not use the historical commands below to install or update this repository's plugin.
 
+**Consent administration candidate evidence (2026-12-09):** Windows, Copilot CLI
+`1.0.105`, working-tree plugin `2.1.19`. A fresh disposable `COPILOT_HOME`
+installed the local marketplace and discovered all 26 enabled packaged skills,
+including `bypass-consent`. One tool-disabled prompt evaluation covered nine
+synthetic cases: authorized enable/disable, denied authorization, repeated
+cross-app targeting and cleanup, workspace inference, refused enabling,
+persisted usage after disable, uncertain outcomes, and changed approval scope.
+The responses followed the skill's targeting and approval gates. This is
+instruction-level evidence, not live service, connector or full client runtime
+validation. No app policies were changed. CLI command help was checked with
+`@microsoft/cmr-cli@1.1.2-dev.20261208.15`.
+
 #### Historical baseline: original repository, not the CMR identity
 
 The following matrix and captured results describe `microsoft/Managed-Apps`,
 marketplace `Managed-Apps`, and plugin `microsoft-managed-apps` on 2026-10-26.
 They are retained as historical evidence only, not results for this repository's new identity.
-The current 23-skill requirements were added after those 21-skill checks.
+The current 26-skill requirements were added after those 21-skill checks.
 
 | Client and scenario | Required result | Current evidence |
 | --- | --- | --- |
-| Claude Code, fresh install | 23 skills, architect, both hooks, resource links, daily version check, selected model, `/create-app`, `/init-app`, and one `/add-*`. | Pending. Claude is not installed on the implementation machine. |
+| Claude Code, fresh install | 26 skills, architect, both hooks, resource links, daily version check, selected model, `/create-app`, `/init-app`, `/bypass-consent`, and one `/add-*`. | Pending. Claude is not installed on the implementation machine. |
 | Claude Code, upgrade from 2.1.4 | Same components after update, without reinstalling. Existing marketplace and plugin identities remain. | Pending. |
-| Copilot CLI, fresh install on Windows | 23 skills, architect from `com.github.copilot`, both hooks, resource links, daily version check, `/init-app`, and user attribution overrides. | Earlier local marketplace installation and discovery passed for 21 skills. Runtime agent and hook loading remain pending. |
+| Copilot CLI, fresh install on Windows | 26 skills, architect from `com.github.copilot`, both hooks, resource links, daily version check, `/init-app`, `/bypass-consent`, and user attribution overrides. | Earlier local marketplace installation and discovery passed for 21 skills. Runtime agent and hook loading remain pending. |
 | Copilot CLI, upgrade from 2.1.4 on Windows | Same components and identity after update, without reinstalling. | Local marketplace changed from 2.1.4 to 2.1.5 with the same 21 skill names and one `Managed-Apps` registration. Git-backed update and runtime checks remain pending. |
-| Codex, fresh install | 23 skills, resolved shared resources, `/init-app`, representative CLI attribution, and documented absence of bundled agents/hooks. | Pending. Codex is not installed on the implementation machine. |
+| Codex, fresh install | 26 skills, resolved shared resources, `/init-app`, `/bypass-consent`, representative CLI attribution, and documented absence of bundled agents/hooks. | Pending. Codex is not installed on the implementation machine. |
 | Windows and Linux client flows | Fresh and upgrade results agree across platforms. | Windows local discovery evidence only. Both CI platforms are configured. Linux client flows remain pending. |
 | Activation and updates | Disable and enable without reinstalling. No duplicate identity. Malformed or drifted compatibility files fail CI. | Negative package checks pass locally. Activation remains pending because the installed CLI rejects the documented enable/disable subcommands. |
 
