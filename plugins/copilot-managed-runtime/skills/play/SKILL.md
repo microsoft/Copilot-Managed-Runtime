@@ -117,6 +117,13 @@ Preview URL for 'my-app' (commit abc1234):
 
 ## Edge Cases
 
+For an explicit administrator request to enable or disable eligible app-level
+consent, use [/bypass-consent](../bypass-consent/SKILL.md). Never enable bypass
+automatically because play shows a consent prompt or a connector action fails.
+It requires delegated tenant administrator authorization and target-specific
+approval; it does not grant Play access or bypass sign-in, Conditional Access,
+or connector authentication.
+
 | Situation | Action |
 | --------- | ------ |
 | `No live build available — run 'ms app deploy' first` | The app has never been deployed. Tell the user to run `/deploy`, then retry `ms app play`. |

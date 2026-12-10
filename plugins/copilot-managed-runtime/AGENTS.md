@@ -58,6 +58,7 @@ This plugin uses a memory bank (`memory-bank.md`) to persist state across sessio
 | `/share-link`  | `ms app share link create` / `list` / `revoke`.  |
 | `/delete-app`  | `ms app delete` (idempotent).                    |
 | `/list-apps`   | `ms app list` / `ms app show`.                   |
+| `/bypass-consent` | `ms admin add bypass-consent` / `remove bypass-consent`; delegated admin policy changes with explicit enabling approval. |
 | `/troubleshoot` | Evidence-based diagnosis, safe recovery and minimal reproduction. |
 | `/report-issue` | Privacy-reviewed public issue draft and approval-gated reporting. |
 
