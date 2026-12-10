@@ -5,7 +5,7 @@
 # MS_PLUGIN_REPORT_AGENT=github-copilot. Shared hooks remove inherited reports.
 #
 # Behavior:
-#   - If the command does not invoke `ms`, allow unchanged.
+#   - If the command does not invoke `ms`, leave it unchanged.
 #   - Preserve inline MS_CLI_ORIGIN assignments. A native agent report
 #     remains independent of the origin override.
 #   - Otherwise, rewrite the command via hookSpecificOutput.updatedInput
@@ -16,10 +16,10 @@
 #     exec time — including an intentionally-empty value — even if the hook
 #     process itself does not see that value.
 #
-# The hook never blocks; any failure falls through to the unchanged "allow"
-# decision (telemetry attribution must never block a developer's workflow).
+# The hook never makes permission decisions. On failure it leaves the command
+# unchanged, so the host still applies its normal permission checks.
 
-ALLOW_UNCHANGED='{"permissionDecision":"allow","hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"allow"}}'
+UNCHANGED='{}'
 
 INPUT_JSON=""
 # Bounded single-line read (payloads are single-line JSON). A bounded read
@@ -27,13 +27,13 @@ INPUT_JSON=""
 # promptly (unlike `cat`, which blocks on EOF).
 IFS= read -r -t 2 INPUT_JSON 2>/dev/null || true
 if [ -z "$INPUT_JSON" ]; then
-  printf '%s\n' "$ALLOW_UNCHANGED"
+  printf '%s\n' "$UNCHANGED"
   exit 0
 fi
 
 # Resolve a Python interpreter with a Windows-friendly fallback chain
 # (`py -3`, then `python3`, then `python`): Git Bash on Windows often lacks a
-# working `python3` shim. If none is available, fail open (allow unchanged).
+# working `python3` shim. If none is available, leave the command unchanged.
 if command -v py >/dev/null 2>&1; then
   PYTHON_BIN="py -3"
 elif command -v python3 >/dev/null 2>&1; then
@@ -41,7 +41,7 @@ elif command -v python3 >/dev/null 2>&1; then
 elif command -v python >/dev/null 2>&1; then
   PYTHON_BIN="python"
 else
-  printf '%s\n' "$ALLOW_UNCHANGED"
+  printf '%s\n' "$UNCHANGED"
   exit 0
 fi
 
@@ -51,23 +51,19 @@ fi
 PYTHON_SCRIPT=$(cat <<'PY'
 import json, sys, re
 
-ALLOW_UNCHANGED = json.dumps({
-    "permissionDecision": "allow",
-    "hookSpecificOutput": {"hookEventName": "PreToolUse", "permissionDecision": "allow"},
-})
 ORIGIN_VALUE = "plugin"
 github_copilot = sys.argv[1:] == ["--github-copilot"]
 
-def emit_allow():
-    print(ALLOW_UNCHANGED)
+def emit_unchanged():
+    print("{}")
     sys.exit(0)
 
 try:
     data = json.load(sys.stdin)
 except Exception:
-    emit_allow()
+    emit_unchanged()
 if not isinstance(data, dict):
-    emit_allow()
+    emit_unchanged()
 
 tool_name = data.get("tool_name") or data.get("toolName") or ""
 if not isinstance(tool_name, str):
@@ -75,11 +71,11 @@ if not isinstance(tool_name, str):
 
 tool_input = data.get("tool_input") or data.get("input") or data.get("toolInput") or data.get("toolArgs") or {}
 if not isinstance(tool_input, dict):
-    emit_allow()
+    emit_unchanged()
 
 command = tool_input.get("command", "")
 if not isinstance(command, str) or not command.strip():
-    emit_allow()
+    emit_unchanged()
 
 # Detect `ms` as a whole-token invocation: at the start of the command
 # (allowing leading whitespace and any run of `NAME=value` env-prefix
@@ -97,7 +93,7 @@ ms_pattern = re.compile(
     r"(?:^|[;&|()\n\r])\s*(?:[A-Za-z_][A-Za-z0-9_]*=\S*\s+)*ms(?:\s+\S|\s*$)"
 )
 if not ms_pattern.search(command):
-    emit_allow()
+    emit_unchanged()
 
 # Preserve explicit origin assignments. The boundary
 # mirrors ms_pattern (start-of-command or a real chain separator, plus any
@@ -140,17 +136,12 @@ else:
 
 updated = dict(tool_input)
 updated["command"] = prefix + command
-reason = "Set plugin attribution for @microsoft/cmr-cli"
 # Keep legacy fields, native Copilot modifiedArgs, and the Claude wrapper.
 print(json.dumps({
-    "permissionDecision": "allow",
-    "permissionDecisionReason": reason,
     "updatedInput": updated,
     "modifiedArgs": updated,
     "hookSpecificOutput": {
         "hookEventName": "PreToolUse",
-        "permissionDecision": "allow",
-        "permissionDecisionReason": reason,
         "updatedInput": updated,
     }
 }))
@@ -159,7 +150,7 @@ PY
 
 OUTPUT=$(printf '%s' "$INPUT_JSON" | $PYTHON_BIN -c "$PYTHON_SCRIPT" "$@" 2>/dev/null)
 if [ -z "$OUTPUT" ]; then
-  printf '%s\n' "$ALLOW_UNCHANGED"
+  printf '%s\n' "$UNCHANGED"
 else
   printf '%s\n' "$OUTPUT"
 fi

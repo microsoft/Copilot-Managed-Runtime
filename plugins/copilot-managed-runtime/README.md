@@ -144,6 +144,9 @@ This repository publishes marketplace `Copilot-Managed-Runtime` and plugin `copi
 It is a separate installation from the original repository, not an in-place upgrade of its plugin.
 All compatibility copies are regular files, not symlinks.
 
+Attribution hooks update command input without granting permission to run it.
+The host retains its normal permission checks, including when a hook cannot process its input.
+
 **Intentional behavior change for review:** skills now inherit the model selected in the client.
 Version 2.1.4 requested Sonnet or Opus through Claude-specific `model` fields.
 The portable skill set removes those overrides instead of duplicating skill definitions.
