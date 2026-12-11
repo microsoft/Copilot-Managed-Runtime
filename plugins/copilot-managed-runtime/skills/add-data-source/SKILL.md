@@ -14,6 +14,13 @@ allowed-tools: Read Edit Write Grep Glob Bash AskUserQuestion Skill
 
 This is the **single implementation** for all connector-binding skills.
 
+**Dataverse current-environment release prerequisite:** The table-binding behavior below
+requires a feature-bearing release of `@microsoft/cmr-cli`. No public minimum version
+has been verified yet; do not assume `1.1.0` or an arbitrary newer version supports it.
+Until the CLI release and any required `@microsoft/cmr-apps` runtime compatibility are
+verified, stop the affected current-environment workflow and report the missing prerequisite.
+This gate does not change other connector workflows.
+
 **Delegation model:**
 - Specialized `/add-*` skills (e.g., `/add-office365`, `/add-workiq`) delegate to this skill with presets
 - If this skill is called from a wrapper, **do not delegate back** 
@@ -158,10 +165,24 @@ $BIN app add data-source --connector shared_commondataserviceforapps --as table 
 ```
 
 Do not pass `--dataset`. Run once per table.
-Add `--dataverse-environment-id <environment-guid>` only when targeting a specific environment.
-If omitted, the CLI uses the app environment.
+Pass one logical table name per add, not an entity-set name or a list of tables.
+
+| Environment selection | Persisted binding and generated operations |
+| --- | --- |
+| Omit `--dataverse-environment-id` | Binds to the configured app/project environment, saves `dataSets.current`, and generates non-`WithOrganization` operation IDs without organization arguments. |
+| Pass `--dataverse-environment-id <environment-guid>` | Creates an organization-bound binding using `*WithOrganization` operations, even when the GUID equals the app environment. |
+
+Omission does **not** mean the last environment selected by CLI account/auth commands.
+The CLI resolves the configured app/project identity; for a native portable project,
+that identity may come from its native Git remote. Do not automatically look up and
+inject the app environment flag: that changes the operation family.
+`current` is a saved dataset key, not an environment ID argument; never pass
+`--dataverse-environment-id current`.
+
 For runtime-selected organizations and tables, use the action command without `--table` or `--dataverse-environment-id`.
 In interactive action mode, decline the optional prompt to bind a specific Dataverse table.
+Action mode remains organization-bound: inspect and call the generated `*WithOrganization`
+operations with their required organization and entity-set arguments.
 
 The CLI resolves connections inline. Pass `--connection-id <id>` or `-c <id>` when a specific connection is required.
 See [connector-reference.md](../../shared/connector-reference.md) for connection selection.
@@ -171,6 +192,23 @@ Its `id` must be `/providers/Microsoft.PowerApps/apis/shared_commondataservicefo
 Check that the generated service uses that reference.
 If the binding is wrong, stop and report the mismatch. Do not change only the ID in the config.
 Regenerate services and update app calls and shared `allowedActions` when replacing an older binding.
+
+#### Refreshing or migrating a Dataverse table binding
+
+Refresh preserves the existing operation family; it does not migrate a historical
+organization-bound binding to current-environment operations. Offline refresh only
+regenerates from cached metadata, not live schema discovery or binding migration.
+
+To migrate an existing selected-environment table, explicitly re-add that same logical
+table with the table command above, omitting `--dataverse-environment-id`. Review the
+saved `dataSets.current` entry, regenerated service signatures, app calls and shared
+per-table `allowedActions`. Conflicting overrides must fail rather than be silently
+discarded; resolve the reported conflict before retrying. Re-adding with an explicit
+app-environment GUID selects `*WithOrganization` again, not current-environment operations.
+
+A current-environment binding cannot redirect its organization through a target override.
+Compatible table overrides within the same environment remain allowed; do not remove
+them indiscriminately to make migration succeed.
 
 Check required operations with `ms connector list-actions --connector shared_commondataserviceforapps --json`.
 For a runtime-selected organization, inspect the `*WithOrganization` operations and their generated signatures.

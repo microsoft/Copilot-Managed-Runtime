@@ -72,9 +72,22 @@ ms app add data-source --connector shared_commondataserviceforapps --as table --
 
 The logical name identifies the table, such as `account`.
 Do not pass `--dataset`. Run once per table.
-The optional `--dataverse-environment-id <environment-guid>` selects a specific environment.
-Without it, the CLI uses the app environment.
+Follow the [canonical skill's release prerequisite](../skills/add-data-source/SKILL.md)
+before using current-environment bindings; a public minimum CLI version is not yet verified.
+Omitting `--dataverse-environment-id` binds to the configured app/project environment
+(which a native portable project may identify through its native Git remote), not the
+last CLI account environment. It saves `dataSets.current` and generates non-`WithOrganization`
+operations without organization arguments.
+An explicit `--dataverse-environment-id <environment-guid>` always selects organization-bound
+`*WithOrganization` operations, even for the app's own environment. Do not inject that
+flag automatically, or pass `current` as its value.
 Connection selection still applies. Pass `--connection-id <id>` when needed.
+
+Refresh preserves the saved family; offline refresh only regenerates cached metadata.
+To migrate a historical selected binding, explicitly re-add the table without the
+environment flag. Resolve reported override conflicts rather than discarding overrides.
+Current-environment target overrides cannot redirect the organization; compatible table
+overrides within the same environment remain allowed. See the canonical skill for details.
 
 For an app that accepts organization URLs or entity-set names at runtime:
 

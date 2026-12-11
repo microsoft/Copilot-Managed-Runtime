@@ -2,6 +2,37 @@
 
 Critical patterns for working with Dataverse from a Microsoft App. **Read this before writing any Dataverse code.**
 
+## Generated Table Services
+
+Follow the [canonical skill's release prerequisite](../../add-data-source/SKILL.md)
+before using current-environment bindings. Inspect the actual generated files under
+`generated/services/` and `generated/models/` for the bound logical table; class names
+depend on the binding. Do not copy generic SDK `getAll` / `get` examples into a generated
+Dataverse table service.
+
+Where supported by the connector policy and generated metadata, table services expose:
+
+| Generated method | Arguments and result |
+| --- | --- |
+| `CreateRecord(item)` | Typed create payload; returns a record in `result.data`. |
+| `UpdateRecord(recordId, item)` | Record ID and partial typed payload; returns a record. |
+| `UpdateOnlyRecord(recordId, item)` | Update-only variant; inspect its generated signature and concurrency behavior. |
+| `DeleteRecord(recordId, partitionId?)` | Record ID and optional partition ID. |
+| `GetItem(recordId, $select?, $expand?, partitionId?)` | Optional comma-separated OData field strings; returns a record. |
+| `ListRecords(options?)` | Options such as `$select`, `$filter`, `$orderby`, `$expand`, `$top` and `$skiptoken`; rows are in `result.data.value`, not directly in `result.data`. |
+
+`ListRecords` returns one page per call. When `result.data['@odata.nextLink']` is
+present, extract its `$skiptoken` and pass it in the next call's options.
+Inspect operation results for errors before reading data.
+
+The public method name is not the underlying connector operation ID. A current-environment
+table uses non-`WithOrganization` operation IDs without organization arguments and is
+saved under `dataSets.current`. An explicitly selected environment uses `*WithOrganization`
+operation IDs even if it matches the app environment; a fixed-table service can still
+hide the organization argument. Action-mode services for runtime-selected organizations
+and entity sets use their generated `*WithOrganization` signatures instead.
+Do not edit generated files to switch families; follow the canonical re-add migration.
+
 ## Choice/Picklist Fields - CRITICAL
 
 Choice fields (`PicklistType`) store **integer values**, not string labels. The schema defines both:
@@ -133,22 +164,25 @@ Lookup columns represent many-to-one (N:1) relationships. The Web API exposes **
 See [Lookup properties](https://learn.microsoft.com/en-us/power-platform/)
 
 ```typescript
+// AccountsService and ContactsService refer to the actual generated table classes.
 // CORRECT - Read the related record's GUID via _value property
-const result = await AccountsService.getAll({
-  select: ['name', '_primarycontactid_value', 'primarycontactidname']
+const result = await AccountsService.ListRecords({
+  $select: 'name,_primarycontactid_value'
 });
-for (const account of result.data || []) {
+if (!result.success) throw new Error('Failed to list accounts');
+for (const account of result.data?.value ?? []) {
   if (account._primarycontactid_value) {
-    const contact = await ContactsService.get(account._primarycontactid_value);
+    const contact = await ContactsService.GetItem(account._primarycontactid_value);
+    if (!contact.success) throw new Error('Failed to read the related contact');
   }
 }
 
 // WRONG - Navigation property is an object, not a GUID
-await ContactsService.get(account.primarycontactid); // object, not string
-
-// Display name only (no extra query needed)
-<p>Contact: {account.primarycontactidname}</p>
+await ContactsService.GetItem(account.primarycontactid); // object, not string
 ```
+
+For display text, use a returned formatted-value annotation when supported (see above);
+do not add a virtual `primarycontactidname` field to `$select`.
 
 Common lookup fields: `_primarycontactid_value`, `_customerid_value`, `_ownerid_value`, `_parentaccountid_value`, `_transactioncurrencyid_value`
 
