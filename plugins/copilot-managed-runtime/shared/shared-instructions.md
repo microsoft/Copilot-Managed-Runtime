@@ -135,7 +135,7 @@ Existing safety/approval gates still apply.
 Standards for theme, build workflow, and TypeScript strict mode.
 
 **Key Points:**
-- Use the [theme policy](./development-standards.md#theme).
+- For styling, by default, use the [theme policy](./development-standards.md#theme).
 - Before the first operational `ms` command in a top-level workflow, run the CLI freshness gate and ask whether to upgrade when npm `@latest` is newer. Forward the outcome to nested skills so they do not check or prompt again.
 - Always `npm run build` before `ms app deploy` — never skip the build.
 - Always `git add -A`, commit, and push before `ms app deploy`.
