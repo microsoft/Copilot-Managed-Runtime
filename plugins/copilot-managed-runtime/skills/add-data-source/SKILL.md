@@ -14,12 +14,13 @@ allowed-tools: Read Edit Write Grep Glob Bash AskUserQuestion Skill
 
 This is the **single implementation** for all connector-binding skills.
 
-**Dataverse current-environment release prerequisite:** The table-binding behavior below
-requires a feature-bearing release of `@microsoft/cmr-cli`. No public minimum version
-has been verified yet; do not assume `1.1.0` or an arbitrary newer version supports it.
-Until the CLI release and any required `@microsoft/cmr-apps` runtime compatibility are
-verified, stop the affected current-environment workflow and report the missing prerequisite.
-This gate does not change other connector workflows.
+**Dataverse current-environment prerequisites:** Use `@microsoft/cmr-cli` **1.2.0+**
+and the verified `@microsoft/cmr-apps` **1.1.0+** SDK baseline. CLI 1.2.0 adds the
+binding and generated operation-family selection; no SDK upgrade beyond that baseline
+is required. These prerequisites do not change other connector workflows.
+The environment's Dataverse connector contract must expose the required non-`WithOrganization`
+operations. If the CLI reports missing current-environment connector support, stop and
+report it; refresh metadata after support becomes available, not with `--offline`.
 
 **Delegation model:**
 - Specialized `/add-*` skills (e.g., `/add-office365`, `/add-workiq`) delegate to this skill with presets
@@ -211,6 +212,7 @@ Compatible table overrides within the same environment remain allowed; do not re
 them indiscriminately to make migration succeed.
 
 Check required operations with `ms connector list-actions --connector shared_commondataserviceforapps --json`.
+For current-environment tables, inspect the non-`WithOrganization` operation IDs.
 For a runtime-selected organization, inspect the `*WithOrganization` operations and their generated signatures.
 If policy blocks a required operation, report the restriction. Do not substitute the older connector or bypass policy.
 

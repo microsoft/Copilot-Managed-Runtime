@@ -4,7 +4,7 @@ Critical patterns for working with Dataverse from a Microsoft App. **Read this b
 
 ## Generated Table Services
 
-Follow the [canonical skill's release prerequisite](../../add-data-source/SKILL.md)
+Follow the [canonical skill's prerequisites](../../add-data-source/SKILL.md)
 before using current-environment bindings. Inspect the actual generated files under
 `generated/services/` and `generated/models/` for the bound logical table; class names
 depend on the binding. Do not copy generic SDK `getAll` / `get` examples into a generated

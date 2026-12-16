@@ -72,8 +72,9 @@ ms app add data-source --connector shared_commondataserviceforapps --as table --
 
 The logical name identifies the table, such as `account`.
 Do not pass `--dataset`. Run once per table.
-Follow the [canonical skill's release prerequisite](../skills/add-data-source/SKILL.md)
-before using current-environment bindings; a public minimum CLI version is not yet verified.
+Current-environment bindings require CLI **1.2.0+**, the verified SDK **1.1.0+**
+baseline, and the connector capabilities described in the
+[canonical skill](../skills/add-data-source/SKILL.md).
 Omitting `--dataverse-environment-id` binds to the configured app/project environment
 (which a native portable project may identify through its native Git remote), not the
 last CLI account environment. It saves `dataSets.current` and generates non-`WithOrganization`

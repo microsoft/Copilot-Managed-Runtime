@@ -10,10 +10,10 @@ allowed-tools: Read AskUserQuestion Skill
 
 This skill is a thin wrapper. Use `/add-data-source` as the single implementation path.
 
-**Release prerequisite:** Current-environment table bindings require the feature-bearing
-`@microsoft/cmr-cli` release and any necessary SDK/runtime compatibility described in
-[the canonical skill](../add-data-source/SKILL.md). A public minimum is not yet verified;
-do not infer support from `1.1.0` or an arbitrary newer version.
+**Prerequisites:** Current-environment table bindings require `@microsoft/cmr-cli`
+**1.2.0+**, the verified `@microsoft/cmr-apps` **1.1.0+** SDK baseline, and an environment
+connector contract exposing the required non-`WithOrganization` operations.
+Follow [the canonical skill](../add-data-source/SKILL.md) for capability checks and recovery.
 
 ## Delegation contract
 
