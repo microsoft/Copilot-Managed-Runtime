@@ -4,7 +4,7 @@ description: Opens a Microsoft App in the browser via `ms app play`. Use when op
 allowed-tools: Read Grep Bash AskUserQuestion
 ---
 
-**📋 Shared Instructions: [shared-instructions.md](../../shared/shared-instructions.md)** — Cross-cutting concerns.
+**📋 Shared Instructions: [shared-instructions.md](./references/bundled/shared/shared-instructions.md)** — Cross-cutting concerns.
 
 # Play
 
@@ -26,7 +26,7 @@ Opens a Microsoft App in the browser by fetching its cloud play URL and launchin
 
 ### Step 1: Check Memory Bank
 
-Read `memory-bank.md` per [shared-instructions.md](../../shared/shared-instructions.md) for the app's environment/app identifiers, if recorded.
+Read `memory-bank.md` per [shared-instructions.md](./references/bundled/shared/shared-instructions.md) for the app's environment/app identifiers, if recorded.
 
 ### Step 2: Verify Project + Env
 
@@ -96,7 +96,7 @@ Live URL for 'my-app':
 ```
 
 If the app was already redeployed, follow the
-[live app refresh guidance](../../shared/shared-instructions.md#live-app-refresh-after-redeployment)
+[live app refresh guidance](./references/bundled/shared/shared-instructions.md#live-app-refresh-after-redeployment)
 instead of deploying again because old content is visible.
 
 For preview:

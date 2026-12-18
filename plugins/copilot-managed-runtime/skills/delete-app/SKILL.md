@@ -4,7 +4,7 @@ description: Deletes a Microsoft App via `ms app delete`. Use when the user asks
 allowed-tools: Read Grep Glob Bash AskUserQuestion
 ---
 
-**📋 Shared Instructions: [shared-instructions.md](../../shared/shared-instructions.md)** — Cross-cutting concerns. **Two confirmations required; never auto-`--force`.**
+**📋 Shared Instructions: [shared-instructions.md](./references/bundled/shared/shared-instructions.md)** — Cross-cutting concerns. **Two confirmations required; never auto-`--force`.**
 
 # Delete App
 

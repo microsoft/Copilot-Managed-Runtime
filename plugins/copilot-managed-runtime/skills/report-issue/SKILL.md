@@ -4,7 +4,7 @@ description: Reports issues only for Copilot Managed Runtime, @microsoft/cmr-cli
 allowed-tools: Read Grep Glob Bash WebFetch AskUserQuestion Write
 ---
 
-**Shared Instructions: [shared-instructions.md](../../shared/shared-instructions.md)**
+**Shared Instructions: [shared-instructions.md](./references/bundled/shared/shared-instructions.md)**
 
 # Report Issue
 
@@ -16,7 +16,7 @@ do not apply CMR checks or route their reports to this repository.
 
 ## 1. Reuse evidence and confirm the destination
 
-Reuse [/troubleshoot](../troubleshoot/SKILL.md) evidence; if none exists, diagnose
+Reuse [/troubleshoot](./references/bundled/skills/troubleshoot/SKILL.reference.md) evidence; if none exists, diagnose
 first unless the user wants to report without recovery. Ask only for missing
 facts, not another interview. Do not collect environment/log details without
 scoped consent or require a successful reproduction to allow reporting.

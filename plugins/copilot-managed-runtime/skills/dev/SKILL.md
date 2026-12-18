@@ -4,13 +4,13 @@ description: Runs a Microsoft App locally with hot reload via `ms app dev`. Use 
 allowed-tools: Read Grep Bash AskUserQuestion Skill
 ---
 
-**📋 Shared Instructions: [shared-instructions.md](../../shared/shared-instructions.md)** — Cross-cutting concerns.
+**📋 Shared Instructions: [shared-instructions.md](./references/bundled/shared/shared-instructions.md)** — Cross-cutting concerns.
 
 # Local Dev
 
 **Package baseline:** `@microsoft/cmr-cli` **1.0.0**. Fabric backend apps also
 require `@microsoft/cmr-apps` **1.0.0** or later with Rayfin 2 dependencies.
-See the [CMR package baseline](../../shared/development-standards.md#cmr-package-baseline).
+See the [CMR package baseline](./references/bundled/shared/development-standards.md#cmr-package-baseline).
 
 Starts `ms app dev` in the project's working directory. The CLI runs two servers — a dev script (Vite or equivalent, default port 8080) and a config server — and prints the App Player URL the user opens in their browser.
 
@@ -31,7 +31,7 @@ Read `memory-bank.md` from the project root (the project the user has `cd`'d int
 ### Step 2: Verify Project + Env
 
 Locate the app root before checking configuration. If this is existing web app
-code that has not been registered with CMR, invoke [/init-app](../init-app/SKILL.md)
+code that has not been registered with CMR, invoke [/init-app](./references/bundled/skills/init-app/SKILL.reference.md)
 and resume here after onboarding. Do not scaffold a replacement app or rerun init
 when CMR configuration already exists. If no app can be identified, report that
 the project root is required and stop.
@@ -51,8 +51,8 @@ If auth status reports the wrong UPN or is signed out, prompt the user to fix it
 
 **Fabric backend (preview, Rayfin runtime):** if this app uses a backend, or backend
 setup was requested or is in progress, follow the
-[Fabric feature gate](../../shared/shared-instructions.md#fabric-feature-gate)
-and the [/add-backend startup prerequisite](../add-backend/SKILL.md#4-follow-the-app-lifecycle).
+[Fabric feature gate](./references/bundled/shared/shared-instructions.md#fabric-feature-gate)
+and the [/add-backend startup prerequisite](./references/bundled/skills/add-backend/SKILL.reference.md#4-follow-the-app-lifecycle).
 Wait until backend setup has completed and `rayfin/rayfin.yml` is in place before
 Step 3, including when Vite is started separately. A missing file does not mean
 the app is frontend-only when backend setup is pending. If setup failed or is
@@ -101,7 +101,7 @@ Then add a one-liner reminder of the iterate → preview → deploy loop:
 
 > "The browser tab hot-reloads as I edit code — tell me what to change. When you're happy with it, I'll commit + push your changes, run `ms app play --mode preview` for a cloud preview URL in your environment, and then ask if you want me to `/deploy`."
 
-When the user signals readiness, follow the **Ready-to-Ship Gate** in [shared-instructions.md](../../shared/shared-instructions.md) — commit, push, preview, then ask about `/deploy`.
+When the user signals readiness, follow the **Ready-to-Ship Gate** in [shared-instructions.md](./references/bundled/shared/shared-instructions.md) — commit, push, preview, then ask about `/deploy`.
 
 If the dev server prints an error during startup (port conflict, missing `ms.config.json`, expired auth), stop the background task, surface the error verbatim, and propose the targeted fix:
 

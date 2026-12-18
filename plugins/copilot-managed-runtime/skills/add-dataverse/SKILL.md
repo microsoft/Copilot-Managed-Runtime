@@ -4,7 +4,7 @@ description: Adds Microsoft Dataverse through `/add-data-source` with `api-id=sh
 allowed-tools: Read AskUserQuestion Skill
 ---
 
-**📋 Shared Instructions: [shared-instructions.md](../../shared/shared-instructions.md)** — Cross-cutting concerns.
+**📋 Shared Instructions: [shared-instructions.md](./references/bundled/shared/shared-instructions.md)** — Cross-cutting concerns.
 
 # Add Dataverse (Wrapper)
 
@@ -13,7 +13,7 @@ This skill is a thin wrapper. Use `/add-data-source` as the single implementatio
 **Prerequisites:** Current-environment table bindings require `@microsoft/cmr-cli`
 **1.2.0+**, the verified `@microsoft/cmr-apps` **1.1.0+** SDK baseline, and an environment
 connector contract exposing the required non-`WithOrganization` operations.
-Follow [the canonical skill](../add-data-source/SKILL.md) for capability checks and recovery.
+Follow [the canonical skill](./references/bundled/skills/add-data-source/SKILL.reference.md) for capability checks and recovery.
 
 ## Delegation contract
 

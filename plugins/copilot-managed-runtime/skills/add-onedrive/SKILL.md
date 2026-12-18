@@ -4,7 +4,7 @@ description: Adds OneDrive for Business by delegating to `/add-data-source` with
 allowed-tools: Read AskUserQuestion Skill
 ---
 
-**📋 Shared Instructions: [shared-instructions.md](../../shared/shared-instructions.md)** — Cross-cutting concerns.
+**📋 Shared Instructions: [shared-instructions.md](./references/bundled/shared/shared-instructions.md)** — Cross-cutting concerns.
 
 # Add OneDrive for Business (Wrapper)
 

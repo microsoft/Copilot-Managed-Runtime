@@ -109,4 +109,4 @@ Continue with [CRUD UI](./rayfin-crud-ui.md) for lists, forms and UI state.
 
 ## Notes
 
-Use the shared [app build and deploy workflow](../../../shared/development-standards.md#build--deploy).
+Use the shared [app build and deploy workflow](./bundled/shared/development-standards.md#build--deploy).

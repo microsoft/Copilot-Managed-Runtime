@@ -4,7 +4,7 @@ description: Creates apps on Copilot Managed Runtime using React and Vite. Use w
 allowed-tools: Read Edit Write Grep Glob Bash AskUserQuestion EnterPlanMode ExitPlanMode Skill
 ---
 
-**📋 Shared Instructions: [shared-instructions.md](../../shared/shared-instructions.md)** — Cross-cutting concerns.
+**📋 Shared Instructions: [shared-instructions.md](./references/bundled/shared/shared-instructions.md)** — Cross-cutting concerns.
 
 **References:**
 
@@ -15,7 +15,7 @@ allowed-tools: Read Edit Write Grep Glob Bash AskUserQuestion EnterPlanMode Exit
 
 **Package baseline:** this workflow targets `@microsoft/cmr-cli` **1.0.0** and the CMR
 **1.0.0** app package baseline. Backend apps also require `@microsoft/cmr-apps`
-**1.0.0** or later. See [CMR package baseline](../../shared/development-standards.md#cmr-package-baseline);
+**1.0.0** or later. See [CMR package baseline](./references/bundled/shared/development-standards.md#cmr-package-baseline);
 verify installed versions before continuing if registry tags lag behind the release.
 
 This skill scaffolds a new Microsoft App end-to-end using `@microsoft/cmr-cli` (binary `ms`). The default outcome is a **running local dev server**, not a deployed cloud app. Deploying is a separate, explicit user choice via `/deploy`.
@@ -30,11 +30,11 @@ This skill scaffolds a new Microsoft App end-to-end using `@microsoft/cmr-cli` (
 
 ### Step 1: Check Memory Bank
 
-Check for `memory-bank.md` per [shared-instructions.md](../../shared/shared-instructions.md). If found, infer whether to resume or create a new app from the request: resume when it refers to the existing app or incomplete work; create a new sibling project when it clearly describes a different app. State the choice and continue. Ask only when the request genuinely fits both paths and choosing incorrectly could overwrite or modify existing work.
+Check for `memory-bank.md` per [shared-instructions.md](./references/bundled/shared/shared-instructions.md). If found, infer whether to resume or create a new app from the request: resume when it refers to the existing app or incomplete work; create a new sibling project when it clearly describes a different app. State the choice and continue. Ask only when the request genuinely fits both paths and choosing incorrectly could overwrite or modify existing work.
 
 **Existing-code onboarding is not scaffolding.** If the user wants to bring an
 existing web app, cloned sample or exported project to Copilot Managed Runtime
-and it has no CMR configuration, invoke [/init-app](../init-app/SKILL.md) instead.
+and it has no CMR configuration, invoke [/init-app](./references/bundled/skills/init-app/SKILL.reference.md) instead.
 Use `ms app init` with the skill's native Git guidance in that app's root; do not use `ms app create`,
 change repository mode, or create a sibling/child template as a workaround.
 The directory-selection rules below apply only when the user wants a **new app**.
@@ -43,7 +43,7 @@ The directory-selection rules below apply only when the user wants a **new app**
 
 Run prerequisite checks **first** — no point gathering requirements if the environment isn't ready. Full details in [prerequisites-reference.md](./references/prerequisites-reference.md).
 
-The commands below are shown in bash syntax. If you are running PowerShell on Windows, use the equivalents described in [shared-instructions.md](../../shared/shared-instructions.md#shell-compatibility) and the PowerShell example in [prerequisites-reference.md](./references/prerequisites-reference.md) instead of copying the bash snippets literally.
+The commands below are shown in bash syntax. If you are running PowerShell on Windows, use the equivalents described in [shared-instructions.md](./references/bundled/shared/shared-instructions.md#shell-compatibility) and the PowerShell example in [prerequisites-reference.md](./references/prerequisites-reference.md) instead of copying the bash snippets literally.
 
 ```bash
 node --version                                                    # Must be 24.11.0+
@@ -76,7 +76,7 @@ Record the resolved bin name as `$BIN`.
 
 #### `@latest` refresh check
 
-If `ms` was already installed, run the CLI freshness gate in [development-standards.md](../../shared/development-standards.md#cli-freshness-gate) now. When npm `@latest` is newer, pause app creation and ask whether to update before proceeding. Never auto-update.
+If `ms` was already installed, run the CLI freshness gate in [development-standards.md](./references/bundled/shared/development-standards.md#cli-freshness-gate) now. When npm `@latest` is newer, pause app creation and ask whether to update before proceeding. Never auto-update.
 
 ### Step 3: Infer App Spec
 
@@ -89,14 +89,14 @@ If the user has not described what they want to build (i.e., `/create-app` was i
 Wait for their answer. Do NOT present a multiple-choice list of app types. Once the app idea is known, infer the rest:
 
 1. **Generate the display name.** If the user already gave a name, use it verbatim. Otherwise derive a short title from the user's prompt (usually 2-5 title-cased words) and use it with `--display-name`. Either way, do not ask the user to name or confirm it. Derive the folder slug from this title.
-2. **Plan the complete requested experience.** Include every capability the user clearly describes. Read [Styling](references/styling.md) before choosing the layout and theme. Infer the screens, navigation, and interactions each capability needs. Do not ask separate questions about layout, theme, or architecture. Present these decisions in the plan for approval.
+2. **Plan the complete requested experience.** Include every capability the user clearly describes. Read [Styling](./references/styling.md) before choosing the layout and theme. Infer the screens, navigation, and interactions each capability needs. Do not ask separate questions about layout, theme, or architecture. Present these decisions in the plan for approval.
 3. **Infer data needs from user intent.** Add built-in app state or the appropriate connector whenever the requested experience clearly depends on user, organizational, shared, persistent, or external data, even if the user does not mention a data source. Use `/state` for the app's own typed persisted records when `ms feature status --name state` reports enabled. Use connectors for external systems, tenant data, shared business data, or when the state feature is disabled. Use local sample data only when the experience is genuinely self-contained or the data intent is unclear. Ask one focused question only when choosing incorrectly would materially change the app.
 4. **Discover before asking.** When a connector is needed, infer its api-id and mode from the connector decision guide, and let the CLI discover or create connections where supported. When built-in app state is appropriate, invoke `/state` for the detailed schema/codegen workflow rather than duplicating it here. Ask one focused question only if a required tenant-specific identifier cannot be discovered (for example, which of several matching SharePoint lists to use) or if the state-vs-connector choice materially changes the app.
 5. **Consolidate assumptions into the plan.** Include the generated name, requested capabilities, inferred UI, and any state schema or connector choice in one complete plan. Do not ask separate questions to confirm each assumption.
 
 **Explicit app backend request:** if the user requests an app backend database
 (including `/add-backend`, Fabric or Rayfin), follow the
-[Fabric feature gate](../../shared/shared-instructions.md#fabric-feature-gate)
+[Fabric feature gate](./references/bundled/shared/shared-instructions.md#fabric-feature-gate)
 and plan `/add-backend` for that requirement instead of substituting state or a
 connector. Keep the state/connector selection above for other data needs.
 
@@ -161,7 +161,7 @@ After the command succeeds, enter the target directory unless it is `.`, then se
 PROJECT_ROOT="$(pwd)"
 ```
 
-Now that `PROJECT_ROOT` exists, write the approved plan to `$PROJECT_ROOT/app_generated_plan.md` per [planning-policy.md](../../shared/planning-policy.md) — before any implementation, so it is committed with the rest of the generated app.
+Now that `PROJECT_ROOT` exists, write the approved plan to `$PROJECT_ROOT/app_generated_plan.md` per [planning-policy.md](./references/bundled/shared/planning-policy.md) — before any implementation, so it is committed with the rest of the generated app.
 
 Capture from the output: the app GUID, the environment ID/name resolved by the CLI, and the remote git URL. (The environment ID appears in the App Player URL and is needed for that link — it's an internal detail, not something to surface to the user.)
 
@@ -205,7 +205,7 @@ Run them sequentially. After each one:
   - `/add-workiq` → See "Work IQ Integration: MCP Session Pattern" for session management and response parsing
   - Other `/add-*` (but not `/add-backend`) skills have similar guidance
 - Capture the generated service path, and the connection ID when applicable, so Step 10 can import them.
-- **If the sub-skill reports a shared connection** (`sharedConnectionId` in `ms.config.json`), it will defer the `allowedActions` policy rather than prompting — there's no app code to infer from yet. Record it as *shared, policy pending*. After implementation, resolve it before any pack or deploy. This does not block `ms app dev`; carry any pending policy into Step 12's summary. See [allowed-actions.md](../../shared/allowed-actions.md).
+- **If the sub-skill reports a shared connection** (`sharedConnectionId` in `ms.config.json`), it will defer the `allowedActions` policy rather than prompting — there's no app code to infer from yet. Record it as *shared, policy pending*. After implementation, resolve it before any pack or deploy. This does not block `ms app dev`; carry any pending policy into Step 12's summary. See [allowed-actions.md](./references/bundled/shared/allowed-actions.md).
 
 **Forward all captured context to each sub-skill so its own prompts are suppressed.** The `/state` skill needs the approved collections/properties and the CLI freshness gate outcome. The per-service skills (`/add-dataverse`, `/add-sharepoint`, etc.) and `/add-connector` each have their own prompt sequences (pick connection, pick table/list/site, choose api-id, CLI freshness, etc.). The approved plan and discovery results should contain those answers, so pass them through as `$ARGUMENTS` (or whatever invocation surface is available) when dispatching: state collections/properties, api-id, connection ID or name, table/list/site identifiers, environment URL, project root, and the CLI freshness gate outcome plus known versions. A sub-skill receiving the CLI freshness outcome must not check or prompt again. If a sub-skill still needs a required input that cannot be discovered or safely inferred, ask the user one focused question and record the answer as an amendment to the approved plan rather than letting multiple sub-skills ask interactively.
 
@@ -217,11 +217,11 @@ If Step 3 / Step 4 identified zero state collections or data sources, skip this 
 
 Skip this step unless an app backend database was explicitly requested in
 Step 3 / Step 4. Otherwise, invoke `/add-backend` in this session for scaffolding,
-dependencies and its [data modeling reference](../add-backend/references/rayfin-data-modeling.md).
+dependencies and its [data modeling reference](./references/bundled/skills/add-backend/references/rayfin-data-modeling.md).
 Forward the approved entities and the feature-check result with its CLI execution
 context so the shared reuse policy applies.
 
-Verify the authored entities and the [host-backed client helper](../add-backend/references/rayfin-data-modeling.md#step-4-initialize-through-copilot-managed-runtime)
+Verify the authored entities and the [host-backed client helper](./references/bundled/skills/add-backend/references/rayfin-data-modeling.md#step-4-initialize-through-copilot-managed-runtime)
 exist, and capture their paths for Step 10. Defer UI work to Step 10 and checks to
 Step 11; do not deploy during setup.
 
@@ -239,8 +239,8 @@ Generate the code that delivers the experience described in the approved plan:
 
 - Components, pages, routing, state management.
 - Wire each component to the typed services produced in Step 8. For connectors, avoid raw `fetch` / `axios` / Graph calls and use generated connector services. For `/state`, prefer generated state services when codegen covers the scenario while allowing deliberate direct state requests when they are the better fit.
-- For Rayfin, use the client from Step 9 and follow the backend skill's [CRUD UI reference](../add-backend/references/rayfin-crud-ui.md).
-- Apply the approved theme and UI decisions. Follow [Styling](references/styling.md) when implementing the UI.
+- For Rayfin, use the client from Step 9 and follow the backend skill's [CRUD UI reference](./references/bundled/skills/add-backend/references/rayfin-crud-ui.md).
+- Apply the approved theme and UI decisions. Follow [Styling](./references/styling.md) when implementing the UI.
 - Replace template placeholder content; the user must see *their* app at the local URL, not "Hello World."
 
 When the implementation is complete, the next step's `npm run build` is the gate that proves everything compiles end-to-end.
@@ -248,7 +248,7 @@ When the implementation is complete, the next step's `npm run build` is the gate
 ### Step 11: Build and start local dev
 
 For an app with a Fabric/Rayfin backend, first enforce the
-[/add-backend startup prerequisite](../add-backend/SKILL.md#4-follow-the-app-lifecycle):
+[/add-backend startup prerequisite](./references/bundled/skills/add-backend/SKILL.reference.md#4-follow-the-app-lifecycle):
 Step 9 must have completed and `rayfin/rayfin.yml` must exist. Do not start
 `ms app dev` or Vite while backend configuration is still being set up. This is a
 local setup prerequisite, not a requirement to provision or deploy in advance.
@@ -262,7 +262,7 @@ $BIN app dev           # starts the dev server (default port 8080) + config serv
 If `npm run build` fails, fix the errors before running `ms app dev`. Don't hand the user a URL that points at a broken build.
 
 For Rayfin, follow the backend skill's
-[UI/persistence checks](../add-backend/references/rayfin-crud-ui.md#checklist).
+[UI/persistence checks](./references/bundled/skills/add-backend/references/rayfin-crud-ui.md#checklist).
 Attempt host-backed initialization in the App Player before reporting backend
 availability, following the backend skill's guidance. Report actual errors rather
 than inferring backend absence from missing local configuration.
@@ -299,13 +299,13 @@ Provide:
 - **Important**: explicitly note that **nothing has been deployed to the cloud yet** — current state is local dev only.
 - **App backend, if requested**: report what was implemented and verified, with actual errors or unrun checks. Do not infer provisioning state from missing local configuration. A local UI preview does not verify database persistence.
 
-When the user signals readiness, follow the **Ready-to-Ship Gate** in [shared-instructions.md](../../shared/shared-instructions.md) — commit, push, `ms app play --mode preview`, hand off the preview URL, then ask about `/deploy`. Do not skip the preview gate.
+When the user signals readiness, follow the **Ready-to-Ship Gate** in [shared-instructions.md](./references/bundled/shared/shared-instructions.md) — commit, push, `ms app play --mode preview`, hand off the preview URL, then ask about `/deploy`. Do not skip the preview gate.
 
 Do **not** list `/add-*` (but not `/add-backend`) skills as next steps here; data sources were already wired in Step 8. Do not list `/add-backend` as a next step either when it was requested; its code was prepared in Step 9. (If the user later wants an additional connector, they can ask and you'll invoke the right `/add-*` (but not `/add-backend`) mid-iteration.)
 
 ### Step 13: Update Memory Bank
 
-Write `memory-bank.md` at `$PROJECT_ROOT/memory-bank.md` per [memory-bank.md](../../shared/memory-bank.md) template. Record the environment ID the CLI resolved for reference (e.g. to reconstruct the App Player URL) — do not use it to re-target a future `ms app create`, and do not surface it to the user.
+Write `memory-bank.md` at `$PROJECT_ROOT/memory-bank.md` per [memory-bank.md](./references/bundled/shared/memory-bank.md) template. Record the environment ID the CLI resolved for reference (e.g. to reconstruct the App Player URL) — do not use it to re-target a future `ms app create`, and do not surface it to the user.
 
 ---
 

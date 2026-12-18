@@ -4,13 +4,13 @@ description: Store and query a Microsoft Managed App's built-in state and file a
 allowed-tools: Read Edit Write Grep Glob Bash AskUserQuestion
 ---
 
-**📋 Shared Instructions: [shared-instructions.md](../../shared/shared-instructions.md)** — Cross-cutting concerns.
+**📋 Shared Instructions: [shared-instructions.md](./references/bundled/shared/shared-instructions.md)** — Cross-cutting concerns.
 
 # Copilot Managed Runtime State with CLI schema + generated client
 
 **Required package baseline for this workflow:** `@microsoft/cmr-cli` **1.0.0**
 and `@microsoft/cmr-apps-vite-plugin` **1.0.0** for local gateway testing.
-See the [CMR package baseline](../../shared/development-standards.md#cmr-package-baseline).
+See the [CMR package baseline](./references/bundled/shared/development-standards.md#cmr-package-baseline).
 State requests do not require the CMR client SDK.
 
 Every Microsoft Managed App can use built-in app state when the `state` feature is enabled for the
@@ -340,7 +340,7 @@ app against a **separate Preview store**: same collections, different records. T
 validation, and schema/index changes there before `ms app deploy`. Preview only engages when the
 previewed commit differs from the deployed one. After deploying, click **Refresh** on the app's
 *New version available* banner before testing schema changes; a plain reload keeps the old schema.
-See the shared [live app refresh guidance](../../shared/shared-instructions.md#live-app-refresh-after-redeployment).
+See the shared [live app refresh guidance](./references/bundled/shared/shared-instructions.md#live-app-refresh-after-redeployment).
 
 To purge Preview records (with the user's explicit approval, see rules), run
 `ms project state clear --force --json --non-interactive` in the app folder. `isComplete: false` is

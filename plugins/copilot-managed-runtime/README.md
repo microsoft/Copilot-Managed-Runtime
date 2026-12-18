@@ -156,8 +156,51 @@ The original compatibility work recorded this exception to
 The removed `user-invocable: true` field matches Claude's default, so skills remain user-invocable.
 The workflow instructions and tool permissions remain, with portable resource links.
 
-The current package includes 23 skills, including `/add-backend` and `/init-app`.
+The current package includes 25 skills, including `/add-backend`, `/init-app`,
+`/troubleshoot` and `/report-issue`.
 The recorded 2.1.4-to-2.1.5 results below cover the earlier 21-skill package.
+
+### Self-contained skill resources
+
+Each published skill includes its local file dependencies inside its own folder.
+Awesome Copilot runs Vally lint separately for each skill and rejects links outside
+that folder, even when they point to another file in the same plugin.
+
+The authored workflows remain in `skills/<name>/SKILL.md` and their original
+reference files. Shared documents remain authored in `shared/`. After editing
+either, run `bun run plugin:bundle` from the repository root. The bundler rewrites
+local links and copies their transitive dependencies into each skill's
+`references/bundled/` folder. This folder is generated; do not edit its copies.
+Copied sibling workflows use `SKILL.reference.md`, not `SKILL.md`, so clients do
+not discover duplicate skills. Links and heading fragments remain local to the
+owning skill, including links inside copied documents.
+
+Resource paths retain URL encoding, so repeated bundling does not corrupt links
+or remove copies when filenames contain spaces or URL-sensitive characters.
+For Awesome Copilot intake, prefer simple resource filenames without these
+characters: Vally 0.20.0 checks percent-encoded paths literally, without decoding.
+
+Add new links using the document-relative path to the original plugin resource,
+then run the bundler. Existing bundled links retain their source identity, so
+later edits to a shared document or sibling workflow update every required copy.
+The bundler removes obsolete generated files and rejects missing resources or
+references outside the plugin. Commit the generated files with their sources;
+installation does not run a build or require Bun.
+
+Running `bun install --frozen-lockfile` also sets up the repository's Husky
+pre-commit hook. Before each commit, it regenerates working-tree bundles and checks
+the staged plugin files in a temporary directory. It does not stage files or
+include unstaged edits in the commit. If the staged bundles are stale, review and
+stage the matching source and resource changes, then retry the commit.
+`bun run plugin:pre-commit` runs the same check manually.
+If unfinished working-tree edits prevent regeneration, the hook prints a warning
+and still validates the staged snapshot. A valid staged snapshot can proceed;
+invalid or stale staged resources still block the commit.
+
+Git hooks are local and can be skipped, so CI still rejects stale bundles.
+The hook is for contributors to this repository, not users installing the plugin.
+If you maintain custom Git hooks, set `HUSKY=0` when installing dependencies and
+call `bun run plugin:pre-commit` from your existing pre-commit hook.
 
 ### Package maintenance and validation
 
@@ -170,13 +213,22 @@ Keep its source pointed at `./plugins/copilot-managed-runtime`; do not add alias
 From the repository root, run:
 
 ```sh
+bun install --frozen-lockfile
+bun run plugin:bundle
+bun run plugin:check-bundle
+bun run plugin:lint
 node scripts/validate-plugin-compatibility.mjs
-node --test scripts/validate-plugin-compatibility.test.mjs
+bun run test
 python -m pip install -r scripts/requirements-plugin-validation.txt
 python scripts/validate_plugin_skills.py
 python -m unittest discover -s scripts -p "*_test.py"
-node --test scripts/plugin-hooks.test.mjs
 ```
+
+The contributor tools require Bun 1.4.5 and Node.js 22.14.0 or later.
+The locked `@microsoft/vally` 0.20.0 check matches Awesome Copilot's intake version.
+It checks each immediate skill separately, including metadata, the 500-line limit
+and local file-reference containment. Package validation also rejects stale
+generated resources. These checks do not run the app workflows.
 
 Run the Python commands in a virtual environment with Python 3.11 or later.
 Python is a development dependency, not a new requirement for plugin installation.
@@ -185,7 +237,7 @@ The existing Bash hooks still require a working Python interpreter.
 The generic `PR pipeline` workflow in `.github/workflows/pr.yml` runs plugin compatibility as its first and only job.
 This job runs these checks on Windows and Ubuntu. Add future PR checks as separate jobs in the same workflow.
 To block merges, require both platform-specific `Plugin compatibility` checks in the repository ruleset.
-Validation checks manifests, regular files, metadata equivalence, marketplace identity, architect copies, hook configurations, and local resource links.
+Validation checks manifests, regular files, metadata equivalence, marketplace identity, architect copies, hook configurations, self-contained local resource links, and generated-resource freshness.
 The pinned Agent Skills reference library checks every immediate skill directory.
 Regression tests reject invalid skill metadata, missing components, and compatibility drift.
 Hook tests check both payload formats, command attribution, user overrides, and paths containing spaces.

@@ -4,7 +4,7 @@ description: Manages tenant-wide share links for a Microsoft App via `ms app sha
 allowed-tools: Read Grep Glob Bash AskUserQuestion
 ---
 
-**📋 Shared Instructions: [shared-instructions.md](../../shared/shared-instructions.md)** — Cross-cutting concerns.
+**📋 Shared Instructions: [shared-instructions.md](./references/bundled/shared/shared-instructions.md)** — Cross-cutting concerns.
 
 # Share Link
 
@@ -28,7 +28,7 @@ Three sub-commands:
 
 ### Step 1: Check Memory Bank
 
-Read `memory-bank.md` per [shared-instructions.md](../../shared/shared-instructions.md) for the app's environment/app identifiers, if recorded.
+Read `memory-bank.md` per [shared-instructions.md](./references/bundled/shared/shared-instructions.md) for the app's environment/app identifiers, if recorded.
 
 ### Step 2: Verify Project + Env
 

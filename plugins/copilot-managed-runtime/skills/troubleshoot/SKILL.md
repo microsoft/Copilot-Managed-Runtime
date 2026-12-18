@@ -4,7 +4,7 @@ description: Diagnoses failures only in Copilot Managed Runtime apps, @microsoft
 allowed-tools: Read Grep Glob Bash WebFetch AskUserQuestion Edit Write
 ---
 
-**Shared Instructions: [shared-instructions.md](../../shared/shared-instructions.md)**
+**Shared Instructions: [shared-instructions.md](./references/bundled/shared/shared-instructions.md)**
 
 # Troubleshoot
 
@@ -37,7 +37,7 @@ markers or change attribution variables while hooks are active.
 
 Keep distinct agent-session, CLI-execution, runtime-session and backend-request
 IDs private. Do not publish evidence from this skill; apply the
-[/report-issue privacy review](../report-issue/SKILL.md#2-draft-and-review) before
+[/report-issue privacy review](./references/bundled/skills/report-issue/SKILL.reference.md#2-draft-and-review) before
 sharing a handoff. Keep notes in the conversation unless the user requests a
 saved artifact; ask for its location/approval and do not write private evidence
 to tracked source. Do not modify the memory bank solely to record diagnostics.
@@ -45,8 +45,8 @@ to tracked source. Do not modify the memory bank solely to record diagnostics.
 ## 2. Identify the likely cause
 
 Compare the actual action with the applicable packaged workflow and supported
-CLI/API behavior. Reuse existing [create troubleshooting](../create-app/references/troubleshooting.md)
-or [/dev recovery](../dev/SKILL.md) when relevant.
+CLI/API behavior. Reuse existing [create troubleshooting](./references/bundled/skills/create-app/references/troubleshooting.md)
+or [/dev recovery](./references/bundled/skills/dev/SKILL.reference.md) when relevant.
 Explain the likely cause with evidence and uncertainty: incorrect agent action,
 outdated/unrelated guidance, configuration, instruction gap, product defect, or
 unknown. Describe observed actions, not hidden reasoning; causes can coexist.
@@ -88,4 +88,4 @@ no GitHub issue is required. Apply the linked privacy review even for internal
 chat. Keep IDs separate unless approved for the intended recipients; never include
 credentials or raw customer data. Prepare text only, not an automatic message.
 For GitHub reporting, pass the evidence to
-[/report-issue](../report-issue/SKILL.md) without another interview.
+[/report-issue](./references/bundled/skills/report-issue/SKILL.reference.md) without another interview.
