@@ -164,8 +164,10 @@ test('rejects missing hook scripts', t => {
 
 for (const [name, content, message] of [
   ['host-specific root', '[shared](${CLAUDE_PLUGIN_ROOT}/shared/shared-instructions.md)', /document-relative/],
-  ['missing resource', '[shared](../../shared/missing.md)', /ENOENT/],
-  ['escaping resource', '[outside](../../../../.claude-plugin/marketplace.json)', /inside the plugin/],
+  ['missing resource', '[shared](./references/missing.md)', /ENOENT/],
+  ['shared resource outside skill', '[shared](../../shared/shared-instructions.md)', /inside its skill/],
+  ['sibling skill resource', '[other](../init-app/SKILL.md)', /inside its skill/],
+  ['escaping resource', '[outside](../../../../.claude-plugin/marketplace.json)', /inside its skill/],
 ]) {
   test(`rejects ${name} in a skill`, t => {
     const directory = fixture(t);

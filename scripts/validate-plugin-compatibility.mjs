@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { lstatSync, readdirSync, readFileSync, realpathSync } from 'node:fs';
 import { dirname, isAbsolute, relative, resolve, sep } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { bundleSkills, localReferences } from './bundle-skill-resources.mjs';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const pluginPath = 'plugins/copilot-managed-runtime';
@@ -84,9 +85,15 @@ function validateComponents(directory) {
           const text = regularFile(plugin, relative(plugin, file));
           assert.ok(!/\$\{(?:CLAUDE_)?PLUGIN_ROOT\}/.test(text),
             `${relative(plugin, file)} must use document-relative resource paths`);
-          for (const [, target] of text.matchAll(/\]\(([^)\s]+)\)/g)) {
-            if (!target.startsWith('./') && !target.startsWith('../')) continue;
-            regularFile(plugin, relative(plugin, resolve(dirname(file), target.split('#')[0])));
+          for (const { url } of localReferences(text)) {
+            const target = resolve(dirname(file), decodeURIComponent(url.split('#')[0]));
+            if (base === 'skills') {
+              const skill = resolve(plugin, 'skills', relative(resolve(plugin, 'skills'), file).split(sep)[0]);
+              const contained = relative(skill, target);
+              assert.ok(!isAbsolute(contained) && contained !== '..' && !contained.startsWith(`..${sep}`),
+                `${relative(plugin, file)} resource must remain inside its skill: ${url}`);
+            }
+            regularFile(plugin, relative(plugin, target));
           }
         }
       }
@@ -166,6 +173,7 @@ export function validate(directory = root) {
   assert.ok(!/Managed-Apps|microsoft-managed-apps/.test(versionCheck),
     'version check must not use the original repository or plugin identity');
   validateComponents(directory);
+  bundleSkills(directory, { check: true });
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) {

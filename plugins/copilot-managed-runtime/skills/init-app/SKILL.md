@@ -4,18 +4,18 @@ description: Initializes an existing app on Copilot Managed Runtime using `ms ap
 allowed-tools: Read Edit Write Grep Glob Bash AskUserQuestion EnterPlanMode ExitPlanMode Skill
 ---
 
-**📋 Shared Instructions: [shared-instructions.md](../../shared/shared-instructions.md)** — Cross-cutting concerns.
+**📋 Shared Instructions: [shared-instructions.md](./references/bundled/shared/shared-instructions.md)** — Cross-cutting concerns.
 
 **References:**
 
-- [prerequisites-reference.md](../create-app/references/prerequisites-reference.md) — Node, Git and CLI installation.
-- [troubleshooting.md](../create-app/references/troubleshooting.md) — First-run Git Credential Manager recovery.
+- [prerequisites-reference.md](./references/bundled/skills/create-app/references/prerequisites-reference.md) — Node, Git and CLI installation.
+- [troubleshooting.md](./references/bundled/skills/create-app/references/troubleshooting.md) — First-run Git Credential Manager recovery.
 
 # Initialize a Microsoft App
 
 **Package baseline:** this workflow targets `@microsoft/cmr-cli` **1.0.0** and the CMR
 **1.0.0** app package baseline. Backend apps also require `@microsoft/cmr-apps`
-**1.0.0** or later. See [CMR package baseline](../../shared/development-standards.md#cmr-package-baseline);
+**1.0.0** or later. See [CMR package baseline](./references/bundled/shared/development-standards.md#cmr-package-baseline);
 verify installed versions before continuing if registry tags lag behind the release.
 This is the package baseline, not the version that introduced `init`.
 
@@ -29,7 +29,7 @@ Deploying is a separate, explicit user choice via `/deploy`.
 
 ### Step 1: Check Memory Bank
 
-Check for `memory-bank.md` per [shared-instructions.md](../../shared/shared-instructions.md).
+Check for `memory-bank.md` per [shared-instructions.md](./references/bundled/shared/shared-instructions.md).
 Use the known project path or discover the existing app root. If CMR configuration
 already exists, resume `/dev` or `/deploy` as requested; do not delete configuration
 or rerun init. Inspect unfamiliar config layouts before creating another registration.
@@ -38,7 +38,7 @@ Use `/create-app` only when the user wants a new app from a template.
 ### Step 2: Validate Prerequisites
 
 Run prerequisite checks **first**, following the shared
-[prerequisites reference](../create-app/references/prerequisites-reference.md).
+[prerequisites reference](./references/bundled/skills/create-app/references/prerequisites-reference.md).
 Node.js **24.11.0+**, Git **2.27.0+** and Git Credential Manager are required.
 
 ```bash
@@ -50,7 +50,7 @@ ms --version
 If Node or Git is missing or unsupported, report the requirement and STOP.
 If `ms` is missing, ask before installing `npm install -g @microsoft/cmr-cli@latest`,
 then re-probe it. Otherwise run the shared
-[CLI freshness gate](../../shared/development-standards.md#cli-freshness-gate);
+[CLI freshness gate](./references/bundled/shared/development-standards.md#cli-freshness-gate);
 reuse a calling skill's outcome rather than checking or prompting again.
 Let the CLI's native-flow preflight validate GCM installation and configured
 helpers: it supports both `manager` and `manager-core`. Do not reject an
@@ -73,7 +73,7 @@ bindings instead of assuming registration migrates them.
 
 ### Step 4: Plan
 
-Follow the [planning policy](../../shared/planning-policy.md). Present one plan:
+Follow the [planning policy](./references/bundled/shared/planning-policy.md). Present one plan:
 existing app root/name, native Git setup, necessary integration changes, build
 verification and local dev. Use the CLI's build/local defaults unless the
 existing app needs an override; do not ask for optional settings separately.

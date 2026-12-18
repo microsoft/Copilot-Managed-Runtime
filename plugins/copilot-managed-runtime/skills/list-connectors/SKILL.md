@@ -4,7 +4,7 @@ description: Lists connectors available in the active environment — including 
 allowed-tools: Read Bash AskUserQuestion
 ---
 
-**📋 Shared Instructions: [shared-instructions.md](../../shared/shared-instructions.md)** — Cross-cutting concerns.
+**📋 Shared Instructions: [shared-instructions.md](./references/bundled/shared/shared-instructions.md)** — Cross-cutting concerns.
 
 # List Connectors
 
@@ -113,7 +113,7 @@ $BIN connector list-actions --connector <api-id> --json | jq -r '.[] | select(.b
 
 > This applies to **action** connectors only. Tabular data sources take a fixed vocabulary of
 > `"get"` / `"post"` / `"patch"` / `"delete"` per table — never operation IDs from this
-> command. See [allowed-actions.md](../../shared/allowed-actions.md).
+> command. See [allowed-actions.md](./references/bundled/shared/allowed-actions.md).
 
 ---
 

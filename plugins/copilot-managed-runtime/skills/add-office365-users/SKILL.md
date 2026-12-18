@@ -4,7 +4,7 @@ description: Adds Office 365 Users by delegating to `/add-data-source` with `api
 allowed-tools: Read AskUserQuestion Skill
 ---
 
-**📋 Shared Instructions: [shared-instructions.md](../../shared/shared-instructions.md)** — Cross-cutting concerns.
+**📋 Shared Instructions: [shared-instructions.md](./references/bundled/shared/shared-instructions.md)** — Cross-cutting concerns.
 
 # Add Office 365 Users (Wrapper)
 

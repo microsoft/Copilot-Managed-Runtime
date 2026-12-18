@@ -4,7 +4,7 @@ description: Adds Microsoft Copilot Studio by delegating to `/add-data-source` w
 allowed-tools: Read AskUserQuestion Skill
 ---
 
-**📋 Shared Instructions: [shared-instructions.md](../../shared/shared-instructions.md)** — Cross-cutting concerns.
+**📋 Shared Instructions: [shared-instructions.md](./references/bundled/shared/shared-instructions.md)** — Cross-cutting concerns.
 
 # Add Microsoft Copilot Studio (Wrapper)
 

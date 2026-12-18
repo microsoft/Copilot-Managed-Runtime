@@ -18,7 +18,7 @@
 
 The setup flow requires an available release of [`@microsoft/cmr-cli`](https://www.npmjs.com/package/@microsoft/cmr-cli) on the public npm registry.
 
-**Shell note:** the snippets below are shown in bash. If you're on PowerShell, use the equivalents called out in [shared-instructions.md](../../../shared/shared-instructions.md#shell-compatibility) instead of copying the bash syntax literally.
+**Shell note:** the snippets below are shown in bash. If you're on PowerShell, use the equivalents called out in [shared-instructions.md](./bundled/shared/shared-instructions.md#shell-compatibility) instead of copying the bash syntax literally.
 
 ### Global install (pinned to `@latest`)
 
@@ -30,7 +30,7 @@ Install globally so the `ms` binary is on PATH. Subsequent `ms` invocations reso
 
 ### Refresh check
 
-Before the first operational `ms` command in a top-level workflow, follow the [CLI freshness gate](../../../shared/development-standards.md#cli-freshness-gate). If npm `@latest` is newer than the installed version, ask whether to update the global CLI and wait for the answer before proceeding. Preserve the outcome for nested skills so they do not check or prompt again. Never auto-update.
+Before the first operational `ms` command in a top-level workflow, follow the [CLI freshness gate](./bundled/shared/development-standards.md#cli-freshness-gate). If npm `@latest` is newer than the installed version, ask whether to update the global CLI and wait for the answer before proceeding. Preserve the outcome for nested skills so they do not check or prompt again. Never auto-update.
 
 ### Override patterns (only with explicit user direction)
 

@@ -4,7 +4,7 @@ description: Adds Office 365 Outlook by delegating to `/add-data-source` with `a
 allowed-tools: Read AskUserQuestion Skill
 ---
 
-**📋 Shared Instructions: [shared-instructions.md](../../shared/shared-instructions.md)** — Cross-cutting concerns.
+**📋 Shared Instructions: [shared-instructions.md](./references/bundled/shared/shared-instructions.md)** — Cross-cutting concerns.
 
 # Add Office 365 Outlook (Wrapper)
 
@@ -158,7 +158,7 @@ const result = await Office365OutlookService.SendEmailV2({
 
 ## Key Patterns
 
-**📋 Generic connector response handling:** [shared-instructions.md](../../shared/shared-instructions.md#connector-response-handling) — Error handling, array access (`.data.value`), empty results, and response structure patterns apply to all connectors, including Office 365.
+**📋 Generic connector response handling:** [shared-instructions.md](./references/bundled/shared/shared-instructions.md#connector-response-handling) — Error handling, array access (`.data.value`), empty results, and response structure patterns apply to all connectors, including Office 365.
 
 **1. Always discover calendar ID first using `CalendarGetTables()`**
 

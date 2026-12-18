@@ -3,7 +3,7 @@ name: add-backend
 description: Add a Fabric backend (preview) with `ms app add backend --provider fabric`. Covers database entities and client integration using the Rayfin runtime. Use only when the user explicitly requests a database, /add-backend, Fabric, or Rayfin.
 ---
 
-**Shared instructions: [shared-instructions.md](../../shared/shared-instructions.md)**
+**Shared instructions: [shared-instructions.md](./references/bundled/shared/shared-instructions.md)**
 
 # Add a Fabric app backend (preview)
 
@@ -11,9 +11,9 @@ description: Add a Fabric backend (preview) with `ms app add backend --provider 
 `@microsoft/cmr-apps` (SDK) **1.0.0**. The CLI release includes the Fabric provider
 and feature key and scaffolds compatible Rayfin **`^2.0.0`** dependencies. The SDK
 uses Rayfin 2 service composition and explicit browser authentication through the
-host-backed helper. See the [CMR package baseline](../../shared/development-standards.md#cmr-package-baseline).
+host-backed helper. See the [CMR package baseline](./references/bundled/shared/development-standards.md#cmr-package-baseline).
 
-**Required first:** pass the [Fabric feature gate](../../shared/shared-instructions.md#fabric-feature-gate).
+**Required first:** pass the [Fabric feature gate](./references/bundled/shared/shared-instructions.md#fabric-feature-gate).
 
 ## 1. Set up the database
 
@@ -74,7 +74,7 @@ still running, wait for it; if it fails or configuration is missing, report the
 error and finish setup before continuing. Apply this prerequisite when returning
 to `/create-app` or `/dev` as well.
 
-Use the normal [app build and deploy workflow](../../shared/development-standards.md#build--deploy),
+Use the normal [app build and deploy workflow](./references/bundled/shared/development-standards.md#build--deploy),
 not a separate Rayfin provisioning workflow. Local configuration readiness is
 not proof of cloud provisioning; let `ms app dev` / `ms app deploy` handle their
 normal backend provisioning and report actual failures.

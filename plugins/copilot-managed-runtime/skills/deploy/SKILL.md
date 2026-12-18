@@ -4,7 +4,7 @@ description: Ships a Microsoft App to the cloud via `ms app deploy`. Use when th
 allowed-tools: Read Edit Write Grep Glob Bash AskUserQuestion Skill
 ---
 
-**📋 Shared Instructions: [shared-instructions.md](../../shared/shared-instructions.md)** — Cross-cutting concerns. **Always confirm before deploy.**
+**📋 Shared Instructions: [shared-instructions.md](./references/bundled/shared/shared-instructions.md)** — Cross-cutting concerns. **Always confirm before deploy.**
 
 # Deploy
 
@@ -25,7 +25,7 @@ Read `memory-bank.md` for app slug, GUID, and environment.
 ### Step 2: Verify Project + Env
 
 Locate the existing app root first. If it has application code but no CMR
-configuration, invoke [/init-app](../init-app/SKILL.md) to onboard it with native
+configuration, invoke [/init-app](./references/bundled/skills/init-app/SKILL.reference.md) to onboard it with native
 Git, forwarding the original deployment request. Resume this workflow after
 onboarding and verification; the deployment confirmation below still applies.
 Do not use `ms app create` to replace existing code or delete an existing config
@@ -89,7 +89,7 @@ Any `MISSING` or `INVALID` line means the deploy will fail. **Stop and fix it** 
 
 Infer the least-privilege set from what `src/` actually calls, propose it, and confirm with the
 user before writing. Do **not** grant everything to get past the gate, and do **not** delete
-`sharedConnectionId`. See [allowed-actions.md](../../shared/allowed-actions.md).
+`sharedConnectionId`. See [allowed-actions.md](./references/bundled/shared/allowed-actions.md).
 
 `OK` means every shared reference is covered — continue.
 
@@ -99,7 +99,7 @@ user before writing. Do **not** grant everything to get past the gate, and do **
 npm run build
 ```
 
-Failure handling per [shared-instructions.md](../../shared/shared-instructions.md):
+Failure handling per [shared-instructions.md](./references/bundled/shared/shared-instructions.md):
 
 - TS6133 (unused import): remove and retry once.
 - Other TS errors: report file:line, STOP.
@@ -166,7 +166,7 @@ requested it or automatic opening is the host's established behavior. Otherwise,
 launch the browser or add a follow-up question.
 
 Before verifying published changes, follow the
-[live app refresh guidance](../../shared/shared-instructions.md#live-app-refresh-after-redeployment);
+[live app refresh guidance](./references/bundled/shared/shared-instructions.md#live-app-refresh-after-redeployment);
 the browser may initially display a cached version.
 
 If the user wants to verify the code before making it live, remind them they can preview without deploying:
@@ -183,7 +183,7 @@ If `memory-bank.md` exists:
 - Record any standalone build/status commands used for an explicit request or diagnostics.
 - Capture the commit SHA at deploy time.
 
-If no memory bank exists, create one per [memory-bank.md](../../shared/memory-bank.md) so subsequent skills have context.
+If no memory bank exists, create one per [memory-bank.md](./references/bundled/shared/memory-bank.md) so subsequent skills have context.
 
 ---
 
@@ -192,7 +192,7 @@ If no memory bank exists, create one per [memory-bank.md](../../shared/memory-ba
 | Error                                                  | Fix                                                                                                                                       |
 | ------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------- |
 | `ms app deploy`: 401 / token expired                     | `$BIN auth login` and retry.                                                                                                              |
-| `ms app deploy`: `Invalid ms.config.json for shared connection policy enforcement` | A shared connection reference is missing `allowedActions`. The listed issues name the reference (and dataset/table) at fault. Declare them per [allowed-actions.md](../../shared/allowed-actions.md) and retry. Never remove `sharedConnectionId` to bypass this. |
+| `ms app deploy`: `Invalid ms.config.json for shared connection policy enforcement` | A shared connection reference is missing `allowedActions`. The listed issues name the reference (and dataset/table) at fault. Declare them per [allowed-actions.md](./references/bundled/shared/allowed-actions.md) and retry. Never remove `sharedConnectionId` to bypass this. |
 | `ms app deploy`: env mismatch                            | Active CLI env doesn't match `ms.config.json`. Either re-create/redeploy against the matching environment, or update `ms.config.json`. |
 | `git push`: no upstream configured                      | Run `git push -u origin HEAD`, then retry deploy.                                                                                         |
 | `git commit`: author identity unknown                   | Configure Git identity (`git config --global user.name` / `git config --global user.email`) and retry commit.                            |

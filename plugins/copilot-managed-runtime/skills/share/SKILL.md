@@ -4,7 +4,7 @@ description: Shares (or unshares) a Microsoft App with users via `ms app share` 
 allowed-tools: Read Grep Glob Bash AskUserQuestion
 ---
 
-**📋 Shared Instructions: [shared-instructions.md](../../shared/shared-instructions.md)** — Cross-cutting concerns. **Always confirm before share/unshare.**
+**📋 Shared Instructions: [shared-instructions.md](./references/bundled/shared/shared-instructions.md)** — Cross-cutting concerns. **Always confirm before share/unshare.**
 
 # Share / Unshare
 

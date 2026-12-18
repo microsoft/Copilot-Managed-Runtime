@@ -4,7 +4,7 @@ description: Discovers apps on Copilot Managed Runtime in the active environment
 allowed-tools: Read Grep Bash AskUserQuestion
 ---
 
-**📋 Shared Instructions: [shared-instructions.md](../../shared/shared-instructions.md)** — Cross-cutting concerns.
+**📋 Shared Instructions: [shared-instructions.md](./references/bundled/shared/shared-instructions.md)** — Cross-cutting concerns.
 
 # List Apps
 

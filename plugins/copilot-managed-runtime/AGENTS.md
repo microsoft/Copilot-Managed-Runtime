@@ -36,7 +36,8 @@ This plugin uses a memory bank (`memory-bank.md`) to persist state across sessio
 
 1. Create the file in `shared/` (e.g., `new-policy.md`).
 2. Add a section to `shared/shared-instructions.md` referencing it.
-3. No changes needed to individual SKILL.md files — they already link to `shared-instructions.md`.
+3. Run `bun run plugin:bundle` from the repository root and commit the generated resources.
+   Do not manually edit copies in `skills/*/references/bundled/`.
 
 ## Skills
 
@@ -123,6 +124,29 @@ skills/<skill-name>/
     └── <topic>-reference.md
 ```
 
+Every distributed skill must be self-contained. Run `bun run plugin:bundle` after
+editing a workflow, a reference document, a shared document or plugin metadata.
+The bundler copies transitive plugin resources into each skill's
+`references/bundled/` folder and rewrites document-relative links. It renames
+copied sibling `SKILL.md` files to `SKILL.reference.md` to avoid duplicate discovery.
+Keep this generated folder committed and do not edit its copies. The original
+workflows and `shared/` documents remain the authoring sources.
+
+For a new link, use the relative path to its original plugin resource, then run
+the bundler. Existing bundled paths map back to those original sources on later
+runs. Do not remove link syntax or use remote URLs to bypass containment checks.
+`bun run plugin:check-bundle` rejects source/copy drift. `bun run plugin:lint`
+runs the same per-skill Vally version as Awesome Copilot intake.
+
+`bun install --frozen-lockfile` sets up the Husky pre-commit hook. It regenerates
+working-tree bundles and validates the staged plugin snapshot without staging
+files or including unstaged edits. If it blocks a commit, review the staged
+sources and stage their matching skill resources before retrying.
+Unfinished unstaged documents can cause a regeneration warning, but do not block
+a valid staged snapshot. Invalid staged documents or stale copies still block it.
+`bun run plugin:pre-commit` runs it manually. Keep CI freshness checks because
+local hooks can be skipped. This is a repository Git hook, not a plugin runtime hook.
+
 ### Skill header
 
 ```markdown
@@ -132,7 +156,7 @@ description: Short, action-oriented sentence the model uses for retrieval. Menti
 allowed-tools: Read Edit Write Grep Glob Bash AskUserQuestion
 ---
 
-**📋 Shared Instructions: [shared-instructions.md](../../shared/shared-instructions.md)** — Cross-cutting concerns.
+**Shared Instructions: [shared-instructions.md](./references/bundled/shared/shared-instructions.md)** - Cross-cutting concerns.
 ```
 
 Use only [Agent Skills frontmatter fields](https://agentskills.io/specification).
@@ -160,12 +184,13 @@ After modifying this plugin:
 2. Copy its metadata to `.claude-plugin/plugin.json`, excluding only `$schema`. Keep both files as regular JSON files, never symlinks.
 3. Update the matching version and description in the repo-root `.claude-plugin/marketplace.json`. Preserve its marketplace name, plugin name, and source path.
 4. Keep the repo-root `.agents/plugins/marketplace.json` entry pointed at this same plugin directory.
-5. Run `node scripts/validate-plugin-compatibility.mjs` from the repository root.
-6. Run `node --test scripts/validate-plugin-compatibility.test.mjs` from the repository root.
+5. Run `bun install --frozen-lockfile`, `bun run plugin:bundle`, `bun run plugin:check-bundle`,
+   `bun run plugin:lint` and `node scripts/validate-plugin-compatibility.mjs` from the repository root.
+6. Run `bun run test` from the repository root. This includes bundling, compatibility and hook tests.
 7. Install validation dependencies with `python -m pip install -r scripts/requirements-plugin-validation.txt` in a virtual environment.
 8. Run `python scripts/validate_plugin_skills.py`.
 9. Run `python -m unittest discover -s scripts -p "*_test.py"`.
-10. Run `node --test scripts/plugin-hooks.test.mjs`.
+10. Verify that generated skill resources are committed with their source changes.
 11. Follow the client test matrix in [README.md](README.md) before claiming runtime compatibility.
 12. Verify any new `allowed-tools` entries are minimal — request only what the skill needs.
 
@@ -187,7 +212,8 @@ Keep both hook payload contracts when editing a script.
 The canonical manifest follows [Agent Plugins 1.0.0](https://agent-plugins.org/specification).
 That version requires root `plugin.json`, not the older `.plugin/plugin.json` layout.
 The generic `PR pipeline` workflow in `.github/workflows/pr.yml` contains one job: plugin compatibility.
-This job checks manifests, component compatibility, resource links, skill validity, and hooks on Windows and Ubuntu.
+This job checks manifests, component compatibility, self-contained resource links,
+generated-resource freshness, Vally lint, skill validity, and hooks on Windows and Ubuntu.
 The Python dependency is the Agent Skills reference validator, pinned to a Git commit.
 Add future PR checks as separate jobs in this workflow.
 Client installation, updates, shared-resource resolution, and hook behavior still need host-level checks before claiming support for a new client.
