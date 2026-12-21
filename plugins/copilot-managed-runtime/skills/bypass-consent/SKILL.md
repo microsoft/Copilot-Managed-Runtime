@@ -8,13 +8,13 @@ allowed-tools: Read Grep Bash AskUserQuestion
 
 # Bypass consent
 
-**Required CLI:** `@microsoft/cmr-cli` **1.1.2-dev.20261208.15** is the minimum
-verified prerelease for this workflow. The 1.1.1 release history predates these
-commands; no minimum stable release has been verified. Do not assume that
-`@latest` includes them. Check `ms --version` and both commands' `--help` before
-proceeding. An older or different build without the documented flags is
-unsupported: report the mismatch and stop, rather than installing a dev build
-automatically. No app SDK update is required for these administration commands.
+**Required CLI:** `@microsoft/cmr-cli` **1.2.0** is the minimum verified stable
+release for this workflow. Both administration commands and their documented
+flags were verified against the published 1.2.0 package. Check `ms --version`
+and both commands' `--help` before proceeding. An older or different build
+without the documented flags is unsupported: report the mismatch and stop,
+rather than installing a dev build automatically. No app SDK update is required
+for these administration commands.
 
 This changes an app policy, consenting on behalf of its users. It is not a
 connector repair, permission grant, or general-purpose way to avoid prompts.

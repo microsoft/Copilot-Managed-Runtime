@@ -26,9 +26,9 @@ app must keep its explicit app GUID in every call; admin authority is not Play
 access. It does not bypass sign-in, Conditional Access or connector authentication,
 and disabling preserves connections and existing per-app consent/usage.
 
-The minimum verified CLI is **1.1.2-dev.20261208.15**; 1.1.1 predates the feature
-and no stable minimum has been verified. The skill checks installed command
-support rather than assuming `@latest` includes it. See its
+The minimum verified stable CLI is **1.2.0**. Both administration commands and
+their documented flags were checked against the published package. The skill
+also checks installed command support before proceeding. See its
 [safe validation procedure](skills/bypass-consent/references/validation.md)
 for disposable-app checks and mocked agent evaluation cases.
 
