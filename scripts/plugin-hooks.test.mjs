@@ -20,10 +20,16 @@ function run(name, input, native = false, markers = {}) {
   const script = join(directory, 'hooks', `${name}.${windows ? 'ps1' : 'sh'}`);
   const args = windows ? ['-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', script] : [script];
   if (native && name === 'pre-tool-use') args.push(windows ? '-GitHubCopilot' : '--github-copilot');
-  const result = spawnSync(shell, args, { env, input: `${JSON.stringify(input)}\n`, encoding: 'utf8', timeout: 10000 });
+  const stdin = typeof input === 'string' ? input : JSON.stringify(input);
+  const result = spawnSync(shell, args, { env, input: `${stdin}\n`, encoding: 'utf8', timeout: 10000 });
   assert.ifError(result.error);
   assert.equal(result.status, 0, result.stderr);
-  return result.stdout.trim() ? JSON.parse(result.stdout) : undefined;
+  const output = result.stdout.trim() ? JSON.parse(result.stdout) : undefined;
+  if (name === 'pre-tool-use') {
+    assert.equal(output?.permissionDecision, undefined, 'Attribution must not decide tool permissions');
+    assert.equal(output?.hookSpecificOutput?.permissionDecision, undefined, 'Attribution must not decide Claude permissions');
+  }
+  return output;
 }
 
 for (const [host, native, payload] of [
@@ -53,8 +59,7 @@ for (const [host, native, payload] of [
     const explicit = windows ? "$env:MS_CLI_ORIGIN = 'custom'; ms app list" : 'MS_CLI_ORIGIN=custom ms app list';
     for (const command of ['echo ms app list', 'node --version', 'terms list']) {
       const result = run('pre-tool-use', payload(command), native);
-      assert.equal(result.updatedInput, undefined);
-      assert.equal(result.modifiedArgs, undefined);
+      assert.deepEqual(result, {});
     }
     const result = run('pre-tool-use', payload(explicit), native);
     if (native) {
@@ -63,6 +68,20 @@ for (const [host, native, payload] of [
     } else {
       const prefix = windows ? '$env:MS_PLUGIN_REPORT_AGENT = $null; ' : 'unset -v MS_PLUGIN_REPORT_AGENT && ';
       assert.equal(result.updatedInput.command, prefix + explicit);
+    }
+  });
+
+  test(`${host}: rewrites command chains without granting permission`, () => {
+    const command = 'ms --version; echo SAFE_SENTINEL';
+    const result = run('pre-tool-use', payload(command), native);
+    assert.ok(result.updatedInput.command.endsWith(command));
+    assert.deepEqual(result.modifiedArgs, result.updatedInput);
+    assert.deepEqual(result.hookSpecificOutput.updatedInput, result.updatedInput);
+  });
+
+  test(`${host}: leaves permissions unchanged for empty or invalid input`, () => {
+    for (const input of ['', '{', null, [], {}, payload(''), payload('   '), { tool_input: 'invalid' }]) {
+      assert.deepEqual(run('pre-tool-use', input, native), {});
     }
   });
 

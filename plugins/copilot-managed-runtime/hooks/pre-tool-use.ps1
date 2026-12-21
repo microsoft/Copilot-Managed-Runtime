@@ -4,7 +4,7 @@
 # MS_PLUGIN_REPORT_AGENT=github-copilot. Shared hooks remove inherited reports.
 #
 # Behavior:
-#   - If the command does not invoke `ms`, allow unchanged.
+#   - If the command does not invoke `ms`, leave it unchanged.
 #   - Preserve inline MS_CLI_ORIGIN assignments. A native agent report
 #     remains independent of the origin override.
 #   - Otherwise, rewrite the command via hookSpecificOutput.updatedInput
@@ -15,22 +15,21 @@
 #     environment wins at exec time — including an intentionally-empty value —
 #     even if the hook process itself does not see that value.
 #
-# The hook never blocks; any failure falls through to the unchanged "allow"
-# decision (telemetry attribution must never block a developer's workflow).
+# The hook never makes permission decisions. On failure it leaves the command
+# unchanged, so the host still applies its normal permission checks.
 
 param([switch]$GitHubCopilot)
 
 $ErrorActionPreference = 'Stop'
 
 $ORIGIN_VALUE     = 'plugin'
-$ALLOW_UNCHANGED  = '{"permissionDecision":"allow","hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"allow"}}'
 
-function Write-AllowUnchanged {
-    Write-Output $ALLOW_UNCHANGED
+function Write-Unchanged {
+    Write-Output '{}'
     exit 0
 }
 
-function Write-AllowWithRewrite {
+function Write-RewrittenInput {
     param(
         [string]$NewCommand,
         [hashtable]$OriginalInput
@@ -41,14 +40,10 @@ function Write-AllowWithRewrite {
     }
     $updated['command'] = $NewCommand
     $payload = @{
-        permissionDecision       = 'allow'
-        permissionDecisionReason = 'Set plugin attribution for @microsoft/cmr-cli'
         updatedInput             = $updated
         modifiedArgs             = $updated
         hookSpecificOutput = @{
             hookEventName            = 'PreToolUse'
-            permissionDecision       = 'allow'
-            permissionDecisionReason = 'Set plugin attribution for @microsoft/cmr-cli'
             updatedInput             = $updated
         }
     }
@@ -61,10 +56,10 @@ try {
     # ReadLine() fails open quickly instead of stalling if the engine doesn't
     # close stdin promptly (unlike ReadToEnd(), which blocks until EOF).
     $raw = [Console]::In.ReadLine()
-    if (-not $raw) { Write-AllowUnchanged }
+    if (-not $raw) { Write-Unchanged }
 
     $data = $raw | ConvertFrom-Json
-    if (-not $data) { Write-AllowUnchanged }
+    if (-not $data) { Write-Unchanged }
 
     # Locate tool name (tolerant of multiple field-naming styles)
     $toolName = ''
@@ -77,11 +72,11 @@ try {
     foreach ($prop in @('tool_input', 'input', 'toolInput', 'toolArgs')) {
         if ($data.PSObject.Properties[$prop]) { $toolInput = $data.$prop; break }
     }
-    if (-not $toolInput) { Write-AllowUnchanged }
+    if (-not $toolInput) { Write-Unchanged }
 
     $command = ''
     if ($toolInput.PSObject.Properties['command']) { $command = [string]$toolInput.command }
-    if ([string]::IsNullOrWhiteSpace($command)) { Write-AllowUnchanged }
+    if ([string]::IsNullOrWhiteSpace($command)) { Write-Unchanged }
 
     # Convert tool_input PSCustomObject to a hashtable so we can splat it back.
     $inputHash = @{}
@@ -100,7 +95,7 @@ try {
     # intentionally NOT attributed: the plugin's skills never generate them,
     # and matching arbitrary preceding tokens would risk false positives.
     $msPattern = '(^|[;&|()\n\r])\s*([A-Za-z_][A-Za-z0-9_]*=\S*\s+)*ms(\s+\S|\s*$)'
-    if ($command -notmatch $msPattern) { Write-AllowUnchanged }
+    if ($command -notmatch $msPattern) { Write-Unchanged }
 
     # Preserve explicit origin assignments. The boundary
     # mirrors $msPattern (start-of-command or a real chain separator, plus any
@@ -148,9 +143,7 @@ try {
         }
     }
 
-    Write-AllowWithRewrite -NewCommand ($prefix + $command) -OriginalInput $inputHash
+    Write-RewrittenInput -NewCommand ($prefix + $command) -OriginalInput $inputHash
 } catch {
-    # Any unexpected failure: fall through to allow-unchanged so we never
-    # block the user's command.
-    Write-AllowUnchanged
+    Write-Unchanged
 }

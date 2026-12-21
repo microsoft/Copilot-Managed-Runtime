@@ -4,8 +4,7 @@ Standards that apply to all Copilot Managed Runtime skills.
 
 ## Theme
 
-- Default to dark theme (`backgroundColor: '#1e1e1e'`, `color: '#fff'`).
-- User can override theme preference.
+Follow the [styling baseline](../skills/create-app/references/styling.md).
 
 ## Node.js
 
