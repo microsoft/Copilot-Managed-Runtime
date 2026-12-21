@@ -60,6 +60,14 @@ If lookup fails, record the limitation and continue locally.
 
 ## 3. Correct safely and verify
 
+For explicit app consent policy administration, route to
+[/bypass-consent](../bypass-consent/SKILL.md), which checks delegated admin
+authorization, exact app/tenant/cloud targeting and enabling approval. Never
+enable it automatically to repair a failed connector action or consent prompt.
+Bypass does not suppress sign-in, Conditional Access or connector authentication.
+After disable, retained connections and per-app consent/usage can explain why
+consent does not return; do not treat that alone as a disable failure.
+
 Explain a targeted correction and follow existing approval gates. Read-only
 collection is not permission to update/restart, recreate resources, change
 permissions, push or deploy. An approved corrective action may include a
